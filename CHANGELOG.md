@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] — 2026-05-15
+
+- Fix: `/chat/all` was returning either an HTML SPA shell or a `Cannot read properties of undefined` error because (a) the previous `deliveredSegments: [{1970..now}]` told the server "client is fully synced, return nothing new" — the inverted reading of the field's semantics — and (b) the request body was missing the `state.conversationPageHistoryList` field the server reads to compute the delta. Now: empty `deliveredSegments: []` plus `state: {conversationPageHistoryList: {chats: []}}` triggers a full delivery on the first call.
+- Fix: `URL.createObjectURL` was removed from MV3 service workers in Chrome 93+, breaking the final download step with "URL.createObjectURL is not a function". Switched to `FileReader.readAsDataURL` → `chrome.downloads.download` with a data URL.
+
 ## [0.1.1] — 2026-05-15
 
 - Fix: send `Accept: application/json` on `/chat/all` and `/chat/conversation/{id}` requests. Without it, the server content-negotiates and returns the M365 Copilot HTML SPA shell (status 200) which the JSON parser can't read — the export silently failed at the preflight step.

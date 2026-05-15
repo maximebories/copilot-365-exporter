@@ -41,9 +41,18 @@ function broadcastStatus(job) {
 }
 
 async function triggerDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
+  // MV3 service workers do not have URL.createObjectURL (removed in Chrome 93+).
+  // Read the blob as a data: URL via FileReader and hand it to chrome.downloads.
+  // For very large ZIPs (~tens of MB) this still works because chrome.downloads
+  // accepts data URLs of arbitrary size.
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error("FileReader failed"));
+    reader.readAsDataURL(blob);
+  });
   return await new Promise((resolve, reject) => {
-    chrome.downloads.download({ url, filename, saveAs: false }, (downloadId) => {
+    chrome.downloads.download({ url: dataUrl, filename, saveAs: false }, (downloadId) => {
       if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
       else resolve(downloadId);
     });

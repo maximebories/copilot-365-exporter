@@ -58,9 +58,7 @@ export function createApi({ fetch, sessionId }) {
         syncState,
         enableLastMessage: true,
         conversationHistoryFilter: null,
-        deliveredSegments: [
-          { startTimeUtc: "1970-01-01T00:00:00Z", endTimeUtc: new Date().toISOString() },
-        ],
+        state: { conversationPageHistoryList: { chats: [] } },
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
