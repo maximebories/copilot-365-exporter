@@ -25,7 +25,10 @@
   function createApi(opts) {
     const fetch = opts.fetch;
     const sessionId = opts.sessionId;
+    // Server does content negotiation; without `Accept: application/json` it
+    // returns the M365 Copilot HTML SPA shell (status 200). Must be set.
     const commonHeaders = {
+      "accept": "application/json",
       "x-session-id": sessionId,
       "x-host-context": X_HOST_CONTEXT,
       "origin": BASE,

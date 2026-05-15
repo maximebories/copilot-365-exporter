@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.1] — 2026-05-15
+
+- Fix: send `Accept: application/json` on `/chat/all` and `/chat/conversation/{id}` requests. Without it, the server content-negotiates and returns the M365 Copilot HTML SPA shell (status 200) which the JSON parser can't read — the export silently failed at the preflight step.
+- Fix: keep the failure message visible in the popup across the 500 ms refresh tick. Previously a failed click reset back to "Ready." within half a second, making the failure invisible.
+
 ## [0.1.0] — 2026-05-15
 
 Initial release.

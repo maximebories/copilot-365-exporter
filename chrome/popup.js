@@ -16,6 +16,11 @@ function send(msg) {
   });
 }
 
+// Set by the click handler when startExport returns {ok: false}. Keeps the
+// failure message visible across the 500ms polling tick that would otherwise
+// overwrite it with "Ready." (idle state).
+let lastClickError = null;
+
 function render(status) {
   const s = status?.state ?? "idle";
   const p = status?.progress ?? { listed: 0, fetched: 0, errored: 0 };
@@ -31,7 +36,7 @@ function render(status) {
   // Status text
   switch (s) {
     case "idle":
-      els.status.textContent = "Ready.";
+      els.status.textContent = lastClickError ?? "Ready.";
       break;
     case "listing":
       els.status.textContent = `Listing chats… (${total} so far)`;
@@ -95,10 +100,12 @@ async function refresh() {
 
 els.start.addEventListener("click", async () => {
   els.start.disabled = true;
+  lastClickError = null;
   const resp = await send({ type: "startExport" });
   els.start.disabled = false;
   if (!resp?.ok) {
-    els.status.textContent = resp?.error ?? "Failed to start.";
+    lastClickError = resp?.error ?? "Failed to start.";
+    els.status.textContent = lastClickError;
     return;
   }
   refresh();
@@ -111,8 +118,12 @@ els.cancel.addEventListener("click", async () => {
 
 els.resume.addEventListener("click", async () => {
   // Resuming is just "startExport"; the orchestrator picks up persisted state.
+  lastClickError = null;
   const resp = await send({ type: "startExport" });
-  if (!resp?.ok) els.status.textContent = resp?.error ?? "Failed to resume.";
+  if (!resp?.ok) {
+    lastClickError = resp?.error ?? "Failed to resume.";
+    els.status.textContent = lastClickError;
+  }
   refresh();
 });
 

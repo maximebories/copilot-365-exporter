@@ -33,7 +33,12 @@ export function createApi({ fetch, sessionId }) {
   if (typeof fetch !== "function") throw new Error("createApi requires a fetch function");
   if (!sessionId) throw new Error("createApi requires a sessionId");
 
+  // Note: the server does content negotiation on the Accept header. Without
+  // `Accept: application/json` it returns the M365 Copilot HTML SPA shell with
+  // status 200, which JSON.parse can't read. The web app sends it explicitly
+  // and so must we.
   const commonHeaders = {
+    "accept": "application/json",
     "x-session-id": sessionId,
     "x-host-context": X_HOST_CONTEXT,
     "origin": BASE,
