@@ -1,6 +1,7 @@
-// Firefox MV2 background event page. The manifest declares
-// jszip.min.js + copilot-api.iife.js + export-job.iife.js as classic scripts
-// loaded before this file, so no importScripts() is needed.
+// In Firefox MV3 the manifest loads jszip.min.js, copilot-api.iife.js,
+// and export-job.iife.js before this file (see background.scripts order).
+// Firefox MV3 keeps event-page-style background scripts, so the IIFE bundle
+// order works as-is — no importScripts() needed (that's chrome/background.js).
 
 const { createApi, INITIAL_SYNC_STATE } = self.CopilotApi;
 const { createJob, runExport, getLocalDateTimeString } = self.ExportJob;

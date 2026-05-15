@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.5] — 2026-05-16
+
+- Migrate the `firefox/` build to Manifest V3. Firefox 109+ required. `browser_action` → `action`, the `m365.cloud.microsoft` host pattern moved from `permissions` to `host_permissions`, `background.persistent` removed. Firefox MV3 keeps `background.scripts` (event page), so the IIFE bundle load order is unchanged and the `FileReader` data-URL download path keeps working.
+
 ## [0.1.4] — 2026-05-16
 
 - Fix: `sanitizeName` could leave a lone UTF-16 high surrogate when truncating a >80-code-unit `chatName` if the cut landed mid-emoji (e.g., 81 units = `"X" + 40 × "🎉"`). UTF-8 encoding then degraded that to U+FFFD (`�`) in the folder name. Now backs off one code unit when the cut hits a high surrogate. The actual `chatName` in JSON was never affected. Works for Arabic, Hebrew, Hindi, Chinese, Japanese, Korean, Greek, Russian, French, and emoji chat names — all extract correctly via `ditto`, Finder, and `unar`.
