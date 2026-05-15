@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Copilot 365 Exporter</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Copilot 365 Exporter</h1>
+  </header>
+  <main>
+    <p id="status-text">Ready.</p>
+    <progress id="progress-bar" value="0" max="1" hidden></progress>
+    <p id="progress-text" hidden></p>
+    <div class="actions">
+      <button id="start-btn">Export all chats</button>
+      <button id="cancel-btn" hidden>Cancel</button>
+      <button id="resume-btn" hidden>Resume</button>
+    </div>
+    <details id="errors-details" hidden>
+      <summary>Errors (<span id="errors-count">0</span>)</summary>
+      <ul id="errors-list"></ul>
+    </details>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

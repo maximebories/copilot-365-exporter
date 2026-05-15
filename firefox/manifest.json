@@ -1,0 +1,33 @@
+{
+  "manifest_version": 2,
+  "name": "Copilot 365 Exporter",
+  "version": "0.1.0",
+  "description": "Export your Microsoft 365 Copilot chats as a ZIP of raw JSON files.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "https://m365.cloud.microsoft/*"
+  ],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "scripts": ["jszip.min.js", "copilot-api.iife.js", "export-job.iife.js", "background.js"],
+    "persistent": false
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "copilot-365-exporter@maximebories.com"
+    }
+  }
+}
