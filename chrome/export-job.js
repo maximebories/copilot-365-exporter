@@ -16,7 +16,16 @@ export function sanitizeName(name) {
     .replace(/[<>:"/\\|?*\n\r\t]/g, "_")
     .replace(/_+/g, "_")
     .trim();
-  if (s.length > MAX_FOLDER_LEN) s = s.slice(0, MAX_FOLDER_LEN);
+  if (s.length > MAX_FOLDER_LEN) {
+    let end = MAX_FOLDER_LEN;
+    // If the cut would land between a UTF-16 surrogate pair, back off by one
+    // so we don't leave a lone high surrogate. Without this, names like
+    // "X" + 40×"🎉" (81 code units) get truncated mid-emoji and the lone
+    // surrogate becomes U+FFFD (�) when UTF-8 encoded by JSZip.
+    const c = s.charCodeAt(end - 1);
+    if (c >= 0xd800 && c <= 0xdbff) end -= 1;
+    s = s.slice(0, end);
+  }
   return s;
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.4] — 2026-05-16
+
+- Fix: `sanitizeName` could leave a lone UTF-16 high surrogate when truncating a >80-code-unit `chatName` if the cut landed mid-emoji (e.g., 81 units = `"X" + 40 × "🎉"`). UTF-8 encoding then degraded that to U+FFFD (`�`) in the folder name. Now backs off one code unit when the cut hits a high surrogate. The actual `chatName` in JSON was never affected. Works for Arabic, Hebrew, Hindi, Chinese, Japanese, Korean, Greek, Russian, French, and emoji chat names — all extract correctly via `ditto`, Finder, and `unar`.
+- Docs: INSTALL.md now explains macOS's bundled `unzip` doesn't honor the UTF-8 flag in ZIP file headers; use `ditto`, Finder, The Unarchiver, or 7-Zip. Affects every non-ASCII script, not just French.
+
 ## [0.1.3] — 2026-05-15
 
 - Fix: pagination stalled on the first ~18 chats. The server uses `body.state.conversationPageHistoryList.chats` (the chats the client already has) to compute the next delta. Previously we sent an empty array on every page, so the server kept returning the same first page. Now `listAllChatsPage(syncState, knownChats)` takes a `knownChats` snapshot and `listPhase` passes the accumulated `allChats` to each call. Loop now also terminates on "no new unique IDs added in this page" in addition to the existing "empty page" and "no nextSyncState" checks. Verified live: 51 chats paginated in 4 calls.

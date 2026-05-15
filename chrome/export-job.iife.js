@@ -6,7 +6,13 @@
   function sanitizeName(name) {
     if (name == null) return "";
     let s = String(name).replace(/[<>:"/\\|?*\n\r\t]/g, "_").replace(/_+/g, "_").trim();
-    if (s.length > MAX_FOLDER_LEN) s = s.slice(0, MAX_FOLDER_LEN);
+    if (s.length > MAX_FOLDER_LEN) {
+      let end = MAX_FOLDER_LEN;
+      // Avoid splitting a UTF-16 surrogate pair (would degrade to U+FFFD on encode).
+      const c = s.charCodeAt(end - 1);
+      if (c >= 0xd800 && c <= 0xdbff) end -= 1;
+      s = s.slice(0, end);
+    }
     return s;
   }
 
