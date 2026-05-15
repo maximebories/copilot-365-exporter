@@ -53,19 +53,23 @@
     let syncState = job.syncStateCursor;
     while (true) {
       if (job.cancelled) return;
-      const page = await deps.api.listAllChatsPage(syncState);
+      // Pass a snapshot of cumulative knownChats; .slice() so tests can
+      // inspect the exact value passed per call (mocks capture by reference).
+      const page = await deps.api.listAllChatsPage(syncState, job.allChats.slice());
       const knownIds = new Set(job.allChats.map((m) => m.conversationId));
+      let added = 0;
       for (const c of page.chats) {
         if (!knownIds.has(c.conversationId)) {
           job.allChats.push(c);
           knownIds.add(c.conversationId);
+          added++;
         }
       }
       job.progress.listed = job.allChats.length;
       job.syncStateCursor = page.nextSyncState || syncState;
       await deps.persist(job);
       deps.onProgress(job);
-      if (page.chats.length === 0 || !page.nextSyncState) break;
+      if (page.chats.length === 0 || added === 0 || !page.nextSyncState || page.nextSyncState === syncState) break;
       syncState = page.nextSyncState;
     }
   }

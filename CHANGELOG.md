@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.3] — 2026-05-15
+
+- Fix: pagination stalled on the first ~18 chats. The server uses `body.state.conversationPageHistoryList.chats` (the chats the client already has) to compute the next delta. Previously we sent an empty array on every page, so the server kept returning the same first page. Now `listAllChatsPage(syncState, knownChats)` takes a `knownChats` snapshot and `listPhase` passes the accumulated `allChats` to each call. Loop now also terminates on "no new unique IDs added in this page" in addition to the existing "empty page" and "no nextSyncState" checks. Verified live: 51 chats paginated in 4 calls.
+
 ## [0.1.2] — 2026-05-15
 
 - Fix: `/chat/all` was returning either an HTML SPA shell or a `Cannot read properties of undefined` error because (a) the previous `deliveredSegments: [{1970..now}]` told the server "client is fully synced, return nothing new" — the inverted reading of the field's semantics — and (b) the request body was missing the `state.conversationPageHistoryList` field the server reads to compute the delta. Now: empty `deliveredSegments: []` plus `state: {conversationPageHistoryList: {chats: []}}` triggers a full delivery on the first call.

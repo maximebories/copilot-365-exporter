@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Copilot 365 Exporter",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Export your Microsoft 365 Copilot chats as a ZIP of raw JSON files.",
   "permissions": ["storage", "downloads"],
   "host_permissions": ["https://m365.cloud.microsoft/*"],

@@ -67,19 +67,27 @@ async function listPhase(job, { api, persist, onProgress }) {
   let syncState = job.syncStateCursor;
   while (true) {
     if (job.cancelled) return;
-    const page = await api.listAllChatsPage(syncState);
+    // Pass a snapshot of our cumulative knownChats so the server can advance
+    // the delta. The .slice() is defensive: the body is JSON-stringified at
+    // request time so a live reference would be safe at runtime, but it lets
+    // tests inspect the exact value passed per call.
+    const page = await api.listAllChatsPage(syncState, job.allChats.slice());
     const knownIds = new Set(job.allChats.map((m) => m.conversationId));
+    let added = 0;
     for (const c of page.chats) {
       if (!knownIds.has(c.conversationId)) {
         job.allChats.push(c);
         knownIds.add(c.conversationId);
+        added++;
       }
     }
     job.progress.listed = job.allChats.length;
     job.syncStateCursor = page.nextSyncState ?? syncState;
     await persist(job);
     onProgress(job);
-    if (page.chats.length === 0 || !page.nextSyncState) break;
+    // Stop when the server made no progress: either no chats at all, no new
+    // unique chats added, or a stable/missing syncState.
+    if (page.chats.length === 0 || added === 0 || !page.nextSyncState || page.nextSyncState === syncState) break;
     syncState = page.nextSyncState;
   }
 }

@@ -34,7 +34,11 @@
       "origin": BASE,
     };
 
-    async function listAllChatsPage(syncState) {
+    // knownChats = cumulative chats already received. Server uses it (with
+    // the returned syncState) to compute deltas. Without it, pagination stalls
+    // on the first page.
+    async function listAllChatsPage(syncState, knownChats) {
+      knownChats = knownChats || [];
       const res = await fetch(BASE + "/chat/all", {
         method: "POST",
         credentials: "include",
@@ -44,7 +48,7 @@
           syncState,
           enableLastMessage: true,
           conversationHistoryFilter: null,
-          state: { conversationPageHistoryList: { chats: [] } },
+          state: { conversationPageHistoryList: { chats: knownChats } },
         }),
       });
       if (!res.ok) throw new Error("HTTP " + res.status);

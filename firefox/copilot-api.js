@@ -44,7 +44,11 @@ export function createApi({ fetch, sessionId }) {
     "origin": BASE,
   };
 
-  async function listAllChatsPage(syncState) {
+  // `knownChats` is the cumulative list of chat objects the client has
+  // already received across previous pages. The server uses it (plus the
+  // returned syncState) to compute the next delta. Without it, every call
+  // returns the same first page (~18 most recent chats) and pagination stalls.
+  async function listAllChatsPage(syncState, knownChats = []) {
     const res = await fetch(`${BASE}/chat/all`, {
       method: "POST",
       credentials: "include",
@@ -58,7 +62,7 @@ export function createApi({ fetch, sessionId }) {
         syncState,
         enableLastMessage: true,
         conversationHistoryFilter: null,
-        state: { conversationPageHistoryList: { chats: [] } },
+        state: { conversationPageHistoryList: { chats: knownChats } },
       }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
