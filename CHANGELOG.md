@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.7] — 2026-05-16
+
+- UI: rebuilt the popup against Fluent 2 design tokens (Microsoft's current web design system, used by M365 Copilot itself). Segoe UI Variable / Segoe UI typography, Fluent 2 brand-blue primary button, subtle bordered secondary button, thin rounded brand-colored progress bar, focus rings, accessible status `aria-live` region, product icon in the header. Theme follows `prefers-color-scheme` — auto light/dark matching the OS and browser preference, which is the same signal the M365 Copilot site uses for its own theme. Added a defensive `max-height` + word-wrap on the status text so any future runaway error string (cf. v0.1.6 Firefox data: URL echo) can't blow out the popup geometry.
+
 ## [0.1.6] — 2026-05-16
 
 - Fix: Firefox build failed at the final download step with `Type error for parameter options (Error processing url: Error: Access denied for URL data:application/zip;base64,…)` — Firefox rejects `data:` URLs in `downloads.download()` as a security policy, and the giant rejected URL was being rendered back into the popup as a wall of base64 text. Firefox MV3 background scripts run as event pages (not service workers), so `URL.createObjectURL(blob)` is available; the Firefox build now uses an object URL and revokes it on `downloads.onChanged` completion. Chrome still uses the FileReader → data URL path because MV3 service workers can't `createObjectURL`. First justified divergence in `background.js` between the two builds.

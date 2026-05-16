@@ -1,12 +1,206 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { margin: 0; padding: 16px; width: 360px; }
-header h1 { margin: 0 0 12px; font-size: 16px; }
+/* Fluent 2 design tokens (subset). Hex values come from the Fluent UI v9
+   webLightTheme / webDarkTheme palettes. Auto-swapped via prefers-color-scheme;
+   browser/OS controls the active mode — same signal the M365 Copilot site uses. */
+:root {
+  color-scheme: light dark;
+
+  --colorNeutralBackground1: #ffffff;
+  --colorNeutralBackground1Hover: #f5f5f5;
+  --colorNeutralBackground1Pressed: #e0e0e0;
+  --colorNeutralBackground3: #f5f5f5;
+  --colorNeutralForeground1: #242424;
+  --colorNeutralForeground2: #424242;
+  --colorNeutralForeground3: #616161;
+  --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralStroke1: #d1d1d1;
+  --colorNeutralStroke2: #e0e0e0;
+  --colorBrandBackground: #0f6cbd;
+  --colorBrandBackgroundHover: #115ea3;
+  --colorBrandBackgroundPressed: #0c3b5e;
+  --colorCompoundBrandBackground: #0f6cbd;
+  --colorStatusDangerForeground1: #b10e1c;
+  --colorStatusSuccessForeground1: #0e700e;
+
+  --borderRadiusSmall: 2px;
+  --borderRadiusMedium: 4px;
+  --borderRadiusLarge: 6px;
+
+  --fontFamilyBase: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  --fontWeightRegular: 400;
+  --fontWeightSemibold: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --colorNeutralBackground1: #292929;
+    --colorNeutralBackground1Hover: #3d3d3d;
+    --colorNeutralBackground1Pressed: #1f1f1f;
+    --colorNeutralBackground3: #141414;
+    --colorNeutralForeground1: #ffffff;
+    --colorNeutralForeground2: #d6d6d6;
+    --colorNeutralForeground3: #adadad;
+    --colorNeutralStroke1: #666666;
+    --colorNeutralStroke2: #525252;
+    --colorBrandBackground: #115ea3;
+    --colorBrandBackgroundHover: #0f6cbd;
+    --colorBrandBackgroundPressed: #2886de;
+    --colorCompoundBrandBackground: #479ef5;
+    --colorStatusDangerForeground1: #e37d80;
+    --colorStatusSuccessForeground1: #54b054;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  width: 320px;
+  background-color: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  font-family: var(--fontFamilyBase);
+  font-size: var(--fontSizeBase300);
+  line-height: 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.logo { display: block; flex: 0 0 auto; }
+header h1 {
+  margin: 0;
+  font-size: var(--fontSizeBase400);
+  font-weight: var(--fontWeightSemibold);
+  line-height: 22px;
+  color: var(--colorNeutralForeground1);
+}
+
 main { display: flex; flex-direction: column; gap: 12px; }
-#status-text { margin: 0; font-size: 13px; }
-#progress-text { margin: 0; font-size: 12px; opacity: 0.8; }
-progress { width: 100%; }
+
+#status-text {
+  margin: 0;
+  font-size: var(--fontSizeBase300);
+  color: var(--colorNeutralForeground2);
+  /* Defensive cap so a pathological error string (e.g. multi-MB embedded URL)
+     can't blow out popup geometry the way the v0.1.5 Firefox bug did. */
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+#progress-text {
+  margin: 0;
+  font-size: var(--fontSizeBase200);
+  color: var(--colorNeutralForeground3);
+}
+
+/* Fluent 2 ProgressBar: thin, rounded track, brand-colored value. */
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border: none;
+  border-radius: var(--borderRadiusSmall);
+  background-color: var(--colorNeutralStroke2);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background-color: var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusSmall);
+}
+progress::-webkit-progress-value {
+  background-color: var(--colorCompoundBrandBackground);
+  border-radius: var(--borderRadiusSmall);
+  transition: width 200ms ease-out;
+}
+progress::-moz-progress-bar {
+  background-color: var(--colorCompoundBrandBackground);
+  border-radius: var(--borderRadiusSmall);
+}
+
 .actions { display: flex; gap: 8px; }
-button { flex: 1; padding: 8px 12px; font-size: 13px; cursor: pointer; }
-button[hidden] { display: none; }
-details { font-size: 12px; }
-#errors-list { margin: 6px 0 0; padding-left: 20px; max-height: 140px; overflow: auto; }
+
+.btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadiusMedium);
+  font-family: inherit;
+  font-size: var(--fontSizeBase300);
+  font-weight: var(--fontWeightSemibold);
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out;
+  outline: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--colorCompoundBrandBackground);
+  outline-offset: 1px;
+}
+.btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.btn[hidden] { display: none; }
+
+.btn-primary {
+  background-color: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+}
+.btn-primary:hover:not(:disabled) { background-color: var(--colorBrandBackgroundHover); }
+.btn-primary:active:not(:disabled) { background-color: var(--colorBrandBackgroundPressed); }
+
+.btn-subtle {
+  background-color: transparent;
+  color: var(--colorNeutralForeground2);
+  border-color: var(--colorNeutralStroke1);
+}
+.btn-subtle:hover:not(:disabled) {
+  background-color: var(--colorNeutralBackground1Hover);
+  color: var(--colorNeutralForeground1);
+}
+.btn-subtle:active:not(:disabled) {
+  background-color: var(--colorNeutralBackground1Pressed);
+}
+
+details {
+  font-size: var(--fontSizeBase200);
+  color: var(--colorNeutralForeground2);
+  border-top: 1px solid var(--colorNeutralStroke2);
+  padding-top: 8px;
+}
+details > summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--fontWeightSemibold);
+  color: var(--colorStatusDangerForeground1);
+  padding: 4px 0;
+  border-radius: var(--borderRadiusSmall);
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  transition: transform 120ms ease-out;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+
+#errors-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  max-height: 140px;
+  overflow-y: auto;
+  color: var(--colorNeutralForeground2);
+}
+#errors-list li { padding: 2px 0; word-break: break-word; }
