@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.8] — 2026-05-16
+
+- Branding: replaced the placeholder icon set with a new Copilot-gradient download/tray icon. Regenerated from a 1024×1024 source at every size browser extension stores recommend — 16, 32, 48, 96, 128 — so the toolbar (16/32 hi-DPI), extension management page (48), Firefox `about:addons` hi-DPI (96), and Web Store / install dialog (128) each get a pixel-perfect render rather than a downscaled 128. Manifests declare all five in both `icons` and `action.default_icon`. Popup header now uses `icon48.png` (oversampled for retina at the 20pt display size). Deleted the old `icon.svg`.
+- Packaging: stripped ~23 KB of dead weight from each shipped build. The ESM modules `copilot-api.js` and `export-job.js` were present in `chrome/` and `firefox/` but never loaded at runtime — only the `*.iife.js` wrappers are referenced by the manifest (Firefox) and `importScripts` (Chrome). Removed from both builds. The shipped Chrome/Firefox payloads now contain only files actually loaded by the browser.
+
 ## [0.1.7] — 2026-05-16
 
 - UI: rebuilt the popup against Fluent 2 design tokens (Microsoft's current web design system, used by M365 Copilot itself). Segoe UI Variable / Segoe UI typography, Fluent 2 brand-blue primary button, subtle bordered secondary button, thin rounded brand-colored progress bar, focus rings, accessible status `aria-live` region, product icon in the header. Theme follows `prefers-color-scheme` — auto light/dark matching the OS and browser preference, which is the same signal the M365 Copilot site uses for its own theme. Added a defensive `max-height` + word-wrap on the status text so any future runaway error string (cf. v0.1.6 Firefox data: URL echo) can't blow out the popup geometry.

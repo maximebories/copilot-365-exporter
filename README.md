@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon.png" alt="" width="96" height="96" />
+</p>
+
 # Copilot 365 Exporter
 
 A Chrome + Firefox browser extension that exports every Microsoft 365 Copilot chat for the signed-in user as a single ZIP archive of lossless raw JSON files.

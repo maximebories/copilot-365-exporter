@@ -69,6 +69,7 @@ body {
 header {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -81,10 +82,17 @@ header h1 {
   color: var(--colorNeutralForeground1);
 }
 
-main { display: flex; flex-direction: column; gap: 12px; }
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
 
 #status-text {
   margin: 0;
+  width: 100%;
   font-size: var(--fontSizeBase300);
   color: var(--colorNeutralForeground2);
   /* Defensive cap so a pathological error string (e.g. multi-MB embedded URL)
@@ -126,10 +134,9 @@ progress::-moz-progress-bar {
   border-radius: var(--borderRadiusSmall);
 }
 
-.actions { display: flex; gap: 8px; }
+.actions { display: flex; justify-content: center; gap: 8px; }
 
 .btn {
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -173,10 +180,12 @@ progress::-moz-progress-bar {
 }
 
 details {
+  width: 100%;
   font-size: var(--fontSizeBase200);
   color: var(--colorNeutralForeground2);
   border-top: 1px solid var(--colorNeutralStroke2);
   padding-top: 8px;
+  text-align: left;
 }
 details > summary {
   cursor: pointer;
@@ -185,6 +194,7 @@ details > summary {
   color: var(--colorStatusDangerForeground1);
   padding: 4px 0;
   border-radius: var(--borderRadiusSmall);
+  text-align: center;
 }
 details > summary::-webkit-details-marker { display: none; }
 details > summary::before {
