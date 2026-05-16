@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.6] — 2026-05-16
+
+- Fix: Firefox build failed at the final download step with `Type error for parameter options (Error processing url: Error: Access denied for URL data:application/zip;base64,…)` — Firefox rejects `data:` URLs in `downloads.download()` as a security policy, and the giant rejected URL was being rendered back into the popup as a wall of base64 text. Firefox MV3 background scripts run as event pages (not service workers), so `URL.createObjectURL(blob)` is available; the Firefox build now uses an object URL and revokes it on `downloads.onChanged` completion. Chrome still uses the FileReader → data URL path because MV3 service workers can't `createObjectURL`. First justified divergence in `background.js` between the two builds.
+
 ## [0.1.5] — 2026-05-16
 
 - Migrate the `firefox/` build to Manifest V3. Firefox 109+ required. `browser_action` → `action`, the `m365.cloud.microsoft` host pattern moved from `permissions` to `host_permissions`, `background.persistent` removed. Firefox MV3 keeps `background.scripts` (event page), so the IIFE bundle load order is unchanged and the `FileReader` data-URL download path keeps working.

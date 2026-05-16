@@ -42,21 +42,35 @@ function broadcastStatus(job) {
 }
 
 async function triggerDownload(blob, filename) {
-  // Mirror of chrome/background.js: read the blob as a data: URL and hand it
-  // to chrome.downloads. This is the same code path used by Chrome's MV3
-  // service worker since URL.createObjectURL was removed from SW contexts.
-  const dataUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error || new Error("FileReader failed"));
-    reader.readAsDataURL(blob);
-  });
-  return await new Promise((resolve, reject) => {
-    chrome.downloads.download({ url: dataUrl, filename, saveAs: false }, (downloadId) => {
-      if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
-      else resolve(downloadId);
+  // Intentional divergence from chrome/background.js: Firefox rejects data: URLs
+  // in downloads.download() ("Access denied for URL data:..."), and Firefox MV3
+  // background scripts run as event pages — URL.createObjectURL is available.
+  // Chrome MV3 service workers cannot use createObjectURL (no DOM context) and
+  // must use the FileReader→data URL path instead.
+  const url = URL.createObjectURL(blob);
+  let downloadId;
+  try {
+    downloadId = await new Promise((resolve, reject) => {
+      chrome.downloads.download({ url, filename, saveAs: false }, (id) => {
+        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+        else resolve(id);
+      });
     });
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    throw e;
+  }
+  // Revoke after the download settles so the blob can be released. Per MDN,
+  // revoking before completion can truncate the file on disk.
+  chrome.downloads.onChanged.addListener(function onChanged(delta) {
+    if (delta.id !== downloadId) return;
+    const next = delta.state?.current;
+    if (next === "complete" || next === "interrupted") {
+      URL.revokeObjectURL(url);
+      chrome.downloads.onChanged.removeListener(onChanged);
+    }
   });
+  return downloadId;
 }
 
 async function startExport() {
